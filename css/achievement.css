@@ -1,0 +1,319 @@
+/* ================= 成就系统 ================= */
+/* 品质主题色：1 普通(蓝) / 2 稀有(黄) / 3 史诗(紫) */
+:root {
+  --q-normal: #4a90e2;
+  --q-normal-glow: rgba(74, 144, 226, 0.5);
+  --q-rare: #f0b429;
+  --q-rare-glow: rgba(240, 180, 41, 0.5);
+  --q-epic: #c25be8;
+  --q-epic-glow: rgba(194, 91, 232, 0.55);
+}
+
+/* ---------- 弹窗容器：右上角，可堆叠 ---------- */
+.achv-stack {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 20px);
+  pointer-events: none;
+}
+
+/* ---------- 成就字条（照 example.png 的深色像素风） ---------- */
+.achv-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 300px;
+  max-width: calc(100vw - 20px);
+  padding: 7px 10px;
+  overflow: hidden;
+  border: 2px solid #0d0d0d;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3a3a3a, #232323 55%, #1b1b1b);
+  /* 品质色描边用 outline（不会被 overflow:hidden 裁掉），外发光用自身 box-shadow */
+  outline: 2px solid var(--achv-color, transparent);
+  outline-offset: -2px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.06),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.05),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.55),
+    0 8px 20px rgba(0, 0, 0, 0.5),
+    0 0 14px 1px var(--achv-glow, transparent);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.25;
+  transform-origin: right center;
+  /* 非线性滑入：先冲过头再回落 */
+  animation: achv-in 0.58s cubic-bezier(0.16, 1.15, 0.35, 1) both;
+}
+
+/* 一次性高光扫过 */
+.achv-toast::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.22) 45%, transparent 62%);
+  transform: translateX(-120%);
+  animation: achv-shimmer 1s ease-out 0.3s 1 both;
+  pointer-events: none;
+}
+
+.achv-q1 { --achv-color: var(--q-normal); --achv-glow: var(--q-normal-glow); }
+.achv-q2 { --achv-color: var(--q-rare); --achv-glow: var(--q-rare-glow); }
+.achv-q3 { --achv-color: var(--q-epic); --achv-glow: var(--q-epic-glow); }
+
+/* ---------- 左侧图标框 ---------- */
+.achv-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #131313;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 0 10px rgba(0, 0, 0, 0.85);
+  animation: achv-icon-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both;
+}
+
+.achv-icon img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px var(--achv-glow, transparent));
+}
+
+/* 史诗：图标框外发光缓慢呼吸（情绪价值） */
+.achv-q3 .achv-icon {
+  animation:
+    achv-icon-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both,
+    achv-icon-breath 1.6s ease-in-out 0.7s infinite alternate;
+}
+
+/* ---------- 文字 ---------- */
+.achv-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.achv-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--achv-color, #d98ce8);
+  text-shadow: 0 0 8px var(--achv-glow, transparent);
+}
+
+.achv-name {
+  font-size: 13px;
+  color: #f2f2f2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 情绪价值：右下角几颗上浮的小点 ---------- */
+.achv-spark,
+.achv-spark::before,
+.achv-spark::after {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--achv-color, #fff);
+  box-shadow: 0 0 6px var(--achv-color, #fff);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.achv-spark {
+  right: 40px;
+  bottom: 8px;
+  animation: achv-spark-rise 1.1s ease-out 0.45s 1 both;
+}
+
+.achv-spark::before {
+  content: '';
+  right: 16px;
+  bottom: -2px;
+  animation: achv-spark-rise 1.1s ease-out 0.6s 1 both;
+}
+
+.achv-spark::after {
+  content: '';
+  right: -12px;
+  bottom: 4px;
+  animation: achv-spark-rise 1.1s ease-out 0.75s 1 both;
+}
+
+/* ---------- 关键帧 ---------- */
+@keyframes achv-in {
+  0% {
+    transform: translate3d(115%, -6px, 0) scale(0.92);
+    opacity: 0;
+  }
+  55% {
+    transform: translate3d(-8px, 0, 0) scale(1.03);
+    opacity: 1;
+  }
+  78% {
+    transform: translate3d(3px, 0, 0) scale(0.995);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+.achv-toast.achv-out {
+  animation: achv-out 0.42s cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+}
+
+@keyframes achv-out {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(115%, -6px, 0) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes achv-icon-breath {
+  from {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 0 10px rgba(0, 0, 0, 0.85), 0 0 0 rgba(0, 0, 0, 0);
+  }
+  to {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 0 10px rgba(0, 0, 0, 0.85), 0 0 14px 2px var(--achv-glow);
+  }
+}
+
+@keyframes achv-shimmer {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+@keyframes achv-icon-pop {
+  0% { transform: scale(0.6) rotate(-8deg); }
+  60% { transform: scale(1.15) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes achv-spark-rise {
+  0% { transform: translateY(6px) scale(0.6); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(-16px) scale(1); opacity: 0; }
+}
+
+/* ================= 商店里的品质表现 ================= */
+.mp-icon.quality-1 { --quality-color: var(--q-normal); --quality-glow: var(--q-normal-glow); }
+.mp-icon.quality-2 { --quality-color: var(--q-rare); --quality-glow: var(--q-rare-glow); }
+.mp-icon.quality-3 {
+  --quality-color: var(--q-epic);
+  --quality-glow: var(--q-epic-glow);
+  isolation: isolate;
+}
+
+.mp-icon.quality-1 .mp-icon-img,
+.mp-icon.quality-2 .mp-icon-img,
+.mp-icon.quality-3 .mp-icon-img {
+  position: relative;
+  border-color: var(--quality-color);
+}
+
+/* 史诗图标：旋转的紫色光晕 */
+.mp-icon.quality-3 .mp-icon-img::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--quality-color) 80deg,
+    transparent 190deg,
+    var(--quality-color) 290deg,
+    transparent 360deg
+  );
+  filter: blur(6px);
+  opacity: 0.55;
+  animation: quality-spin 3.2s linear infinite;
+}
+
+/* 史诗按钮：紫色渐变 + 外发光 + 循环扫光 */
+.mp-icon.quality-3 .mp-icon-link {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--quality-color);
+  /* 覆一层紫色渐变（不覆盖 background-color，像素斜面阴影才不会被破坏） */
+  background-image: linear-gradient(180deg, rgba(176, 74, 220, 0.55), rgba(114, 36, 156, 0.6));
+}
+
+.mp-icon.quality-3 .mp-icon-link::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  background: linear-gradient(120deg, var(--quality-color), rgba(120, 60, 200, 0.2) 45%, var(--quality-color));
+  filter: blur(6px);
+  opacity: 0.4;
+  animation: quality-pulse 2.2s ease-in-out infinite;
+}
+
+.mp-icon.quality-3 .mp-icon-link::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  animation: quality-shine 2.6s ease-in-out infinite;
+}
+
+/* 已拥有/售罄的史诗商品：停掉光效 */
+.mp-icon.quality-3 .mp-icon-link:disabled::before,
+.mp-icon.quality-3 .mp-icon-link:disabled::after {
+  animation: none;
+  opacity: 0.15;
+}
+
+@keyframes quality-spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes quality-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes quality-shine {
+  0% { left: -60%; }
+  55%, 100% { left: 130%; }
+}
+
+/* 系统要求减少动态时，只留静态颜色 */
+@media (prefers-reduced-motion: reduce) {
+  .achv-toast,
+  .achv-toast::after,
+  .achv-icon,
+  .achv-spark,
+  .achv-spark::before,
+  .achv-spark::after,
+  .mp-icon.quality-3 .mp-icon-img::after,
+  .mp-icon.quality-3 .mp-icon-link::before,
+  .mp-icon.quality-3 .mp-icon-link::after {
+    animation: none;
+  }
+}

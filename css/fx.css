@@ -1,0 +1,80 @@
+/* ================= 特效系统 ================= */
+
+/* 页面震动 */
+.fx-shake {
+  animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+  40%, 60% { transform: translate3d(3px, 0, 0); }
+}
+
+/* 拖拽时的光效 */
+.fx-glow {
+  box-shadow: 0 0 20px 5px rgba(58, 151, 30, 0.5), 
+              inset 0 0 10px rgba(58, 151, 30, 0.3) !important;
+  border-color: #3a971e !important;
+  transition: all 0.2s ease-out;
+}
+
+/* 绿色粒子 */
+.fx-particle {
+  position: fixed;
+  background-color: var(--btn-bg-primary);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  box-shadow: 0 0 6px var(--btn-bg-primary);
+  animation: particle-burst 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes particle-burst {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0);
+    opacity: 0;
+  }
+}
+
+/* 拖动放置完成：在手指处掉落，一路落到屏幕最底部 */
+.fx-particle.fx-drop {
+  animation-name: particle-drop;
+  animation-duration: 1.4s;   /* JS 会按下落距离覆盖 */
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+/* 关键帧按自由落体 s = ½gt² 分布：25% → 6%，50% → 25%，75% → 56%，
+   越落越快；落到底部前保持不透明，最后淡出消失 */
+@keyframes particle-drop {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(calc(var(--tx) * 0.25), calc(var(--ty) * 0.06)) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--tx) * 0.5), calc(var(--ty) * 0.25)) scale(1);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(calc(var(--tx) * 0.75), calc(var(--ty) * 0.56)) scale(1);
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0.7);
+    opacity: 0;
+  }
+}

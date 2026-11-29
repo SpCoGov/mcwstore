@@ -1,0 +1,137 @@
+* { box-sizing: border-box; }
+
+html {
+  font-size: 14px;
+}
+
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+  min-height: 100vh;
+  zoom: 1;
+  background-image: none;
+  padding-top: 60px;
+}
+
+body {
+  -webkit-user-select: none; /* Safari */
+  -moz-user-select: none;    /* Firefox */
+  -ms-user-select: none;     /* IE/Edge */
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+h1 {
+  font-family: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+  font-size: 25px;
+  border-bottom: 1px solid #72767C;
+  padding-bottom: 4px;
+}
+
+h2 {
+  font-size: 1.2em;
+  border-bottom: none;
+  padding-bottom: 0;
+  margin: 0 0 8px 0;
+}
+
+a {
+  color: #72767c;
+  text-decoration: none;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #72767C;
+}
+
+/* 背景图层 */
+.bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  
+  background-image: linear-gradient(var(--bg-image-mask)),var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+.bg-layer.hidden {
+  opacity: 0;
+}
+
+/* ========== 纯色背景时的顶部头图 ==========
+   关掉「背景图」开关后 body 会带上 .no-bg（见 js/toggle.js），
+   这时在页面顶端铺一排 wiki 手机版头图，横向重复；深色模式换深色版。
+   用 absolute 而不是 fixed：头图属于页面内容的一部分，往上滚跟着滑走。 */
+body.no-bg::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--top-strip-height, 64px);
+  z-index: -1;
+  pointer-events: none;
+
+  background-image: var(--top-strip-image);
+  background-repeat: repeat-x;
+  background-position: left top;
+  background-size: var(--top-strip-size, auto 100%);
+  image-rendering: pixelated;
+
+  animation: top-strip-in 0.45s ease both;
+}
+
+@keyframes top-strip-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 动态切换 */
+/* 默认淡出 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* 扩散 */
+::view-transition-new(root) {
+  animation: expand-circle 1s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+  clip-path: circle(0% at var(--click-x, 50%) var(--click-y, 50%));
+}
+
+/* 旧视图 */
+::view-transition-old(root) {
+  animation: none;
+  z-index: -1;
+}
+
+@keyframes expand-circle {
+  0% {
+    clip-path: circle(0% at var(--click-x, 50%) var(--click-y, 50%));
+  }
+  100% {
+    clip-path: circle(120% at var(--click-x, 50%) var(--click-y, 50%));
+  }
+}

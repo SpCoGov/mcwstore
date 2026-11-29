@@ -1,0 +1,39 @@
+:root {
+  --bg: #E5EFF2;
+  --text: #202122;
+  --panel-bg: rgba(252, 252, 252, 0.72);
+  --border: #c8ccd1;
+  --btn-bg: #EBEBEB;
+  --btn-bottom: #C0C0C0;
+  --btn-text: #000;
+  --btn-bg-primary: #3a971e;
+  --btn-bottom-primary: #2E7B16;
+  --btn-text-primary: #ffffff;
+  --bg-image: url('../images/bg-light.png');
+  --bg-image-mask: rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2);
+
+  /* 关闭「背景图」开关（纯色背景）时，顶部铺一排 wiki 手机版头图 */
+  --top-strip-image: url('https://zh.minecraft.wiki/images/Mobile-header.png?0f52c&format=original');
+  --top-strip-height: 90px;
+  /* 单块头图尺寸：auto 100% = 按比例填满 64px 高；
+     想让“一排固定几块”就改成 50% 100%（两块）或 33% 100%（三块） */
+  --top-strip-size: auto 100%;
+}
+
+body.dark {
+  --bg: #2B2F39;
+  --text: #eaecf0;
+  --panel-bg: rgba(76, 78, 82, 0.18);
+  --border: #202125;
+  --btn-bg: #48494B;
+  --btn-bottom: #3B3D3C;
+  --btn-text: #fff;
+  --btn-bg-primary: #137342;
+  --btn-bottom-primary: #0F5E36;
+  --btn-text-primary: #ffffff;
+  --bg-image: url('../images/bg-dark.png');
+  --bg-image-mask: rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5);
+
+  /* 深色模式用深色版头图 */
+  --top-strip-image: url('https://zh.minecraft.wiki/images/Dark-mobile-header.png?ab33a&format=original');
+}
