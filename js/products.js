@@ -66,4 +66,15 @@ export const products = [
     desc: '来自神秘世界的工作台，吃起来是不是甜的呢…', 
     image: 'https://zh.minecraft.wiki/images/Mccn_%E6%96%B9%E5%9D%97%E7%9A%AE%E8%82%A4_%E5%BD%A9%E8%99%B9%E6%96%B9%E7%B3%96.png?53351&format=original' 
   },
+   { 
+    id: 'p7', 
+    name: 'txt的钻石块', 
+    price: 900, 
+    sellPrice: 90,
+    stock: 100,
+    quality: 3,
+    achievement: '！？等轴？！',
+    desc: 'txt千辛万苦渲染出的钻石块，你居然买了它！', 
+    image: 'https://zh.minecraft.wiki/images/Block_of_Diamond_JE5_BE3.png?5b4dc&format=original' 
+  },
 ];

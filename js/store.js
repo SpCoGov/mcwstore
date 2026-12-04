@@ -3,11 +3,23 @@ const KEY = 'shopState';
 export function loadState() {
   let state = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (!state) {
-    state = { coins: 500, owned: [], lastClaim: null, inventory: {} }; // 新增 inventory 记录剩余库存
+    // owned: { 商品id: 已购买数量 }，库存不设限（-1）的商品也能反复买
+    state = { coins: 500, owned: {}, lastClaim: null, inventory: {} };
     saveState(state);
   }
   // 兼容老数据
   if (!state.inventory) state.inventory = {};
+
+  // 旧版本的 owned 是商品 id 数组（每件最多一个），这里转成 id -> 数量
+  if (Array.isArray(state.owned)) {
+    const counts = {};
+    state.owned.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
+    state.owned = counts;
+    saveState(state);
+  } else if (!state.owned || typeof state.owned !== 'object') {
+    state.owned = {};
+  }
+
   return state;
 }
 
@@ -17,39 +29,44 @@ export function saveState(state) {
 
 export function buyItem(id, price, maxStock) {
   const state = loadState();
-  if (state.owned.includes(id)) return { ok: false, reason: 'owned' };
+  const owned = state.owned[id] || 0;
+
   if (state.coins < price) return { ok: false, reason: 'coins' };
-  
-  // 库存判断（如果不是无限库存 -1）
+
+  // 库存判断（如果不是无限库存 -1）：只要还有剩余库存就可以继续买
+  let currentStock;
   if (maxStock !== -1 && maxStock !== undefined) {
-    const currentStock = state.inventory[id] !== undefined ? state.inventory[id] : maxStock;
+    currentStock = state.inventory[id] !== undefined ? state.inventory[id] : maxStock;
     if (currentStock <= 0) return { ok: false, reason: 'out_of_stock' };
     state.inventory[id] = currentStock - 1; // 扣除库存
   }
-  
+
   state.coins -= price;
-  state.owned.push(id);
+  state.owned[id] = owned + 1;
   saveState(state);
-  return { ok: true, state };
+  return { ok: true, state, owned: owned + 1 };
 }
 
-export function sellItem(id, sellPrice, maxStock) {
+export function sellItem(id, sellPrice, maxStock, qty = 1) {
   const state = loadState();
-  const index = state.owned.indexOf(id);
-  
-  if (index === -1) return { ok: false, reason: 'not_owned' };
-  
-  state.owned.splice(index, 1);
-  state.coins += sellPrice;
-  
-  // 恢复库存
+  const owned = state.owned[id] || 0;
+  const count = Math.floor(Number(qty));
+
+  if (!Number.isFinite(count) || count <= 0) return { ok: false, reason: 'invalid' };
+  if (owned < count) return { ok: false, reason: 'not_enough' };
+
+  state.owned[id] = owned - count;
+  if (state.owned[id] <= 0) delete state.owned[id];
+  state.coins += sellPrice * count;
+
+  // 恢复库存（不超过商品原本的库存上限）
   if (maxStock !== -1 && maxStock !== undefined) {
     const currentStock = state.inventory[id] !== undefined ? state.inventory[id] : maxStock;
-    state.inventory[id] = currentStock + 1;
+    state.inventory[id] = Math.min(maxStock, currentStock + count);
   }
-  
+
   saveState(state);
-  return { ok: true, state, sellPrice };
+  return { ok: true, state, sold: count, gained: sellPrice * count };
 }
 
 export function claimDaily() {

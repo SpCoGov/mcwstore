@@ -11,14 +11,17 @@ function render() {
   coinsEl.textContent = state.coins;
   ownedListEl.innerHTML = '';
 
-  if (state.owned.length === 0) {
+  // owned 现在是 { 商品id: 数量 }，过滤掉数量为 0 的旧数据
+  const entries = Object.entries(state.owned).filter(([, count]) => count > 0);
+
+  if (entries.length === 0) {
     ownedListEl.innerHTML = '<p>你还没有购买任何物品，去商店看看吧！</p>';
     return;
   }
 
   const products = getDailyProducts(baseProducts);
 
-  state.owned.forEach(id => {
+  entries.forEach(([id, count]) => {
     const p = products.find(x => x.id === id);
     if (!p) return;
     
@@ -31,20 +34,20 @@ function render() {
     row.className = 'card';
     
     row.innerHTML = `
-      <div style="display: flex; align-items: center; gap: 12px;">
+      <div class="mine-item-main">
         <div class="mine-img-box">
           <img src="${p.image}" alt="${p.name}" onerror="this.src='images/Minecoins.png'">
         </div>
-        <div>
-          <strong>${p.name}</strong><br>
+        <div class="mine-item-text">
+          <strong>${p.name}</strong> <span class="owned-count">× ${count}</span><br>
           <small style="color: #72767c;">${p.desc}</small>
         </div>
       </div>
-      <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
-        <span style="color: var(--btn-bg-primary); font-weight: bold;">
-          可卖 ${sellPrice} 金币
-        </span>
-        <button class="btn btn-sell sell-btn" data-id="${p.id}" data-sellprice="${sellPrice}" data-stock="${p.stock !== undefined ? p.stock : -1}">
+      <div class="sell-controls">
+        <span class="sell-price">可卖 ${sellPrice} 金币/个</span>
+        <span class="sell-qty-label">数量</span>
+        <input class="sell-qty" type="number" min="1" max="${count}" value="1" inputmode="numeric" aria-label="卖出数量">
+        <button class="btn btn-sell sell-btn" data-id="${p.id}" data-name="${p.name}" data-sellprice="${sellPrice}" data-count="${count}" data-stock="${p.stock !== undefined ? p.stock : -1}">
           卖出
         </button>
       </div>
@@ -53,21 +56,43 @@ function render() {
   });
 
   ownedListEl.querySelectorAll('.sell-btn').forEach(btn => {
+    const row = btn.closest('.card');
+    const qtyInput = row ? row.querySelector('.sell-qty') : null;
+
+    // 卖出数量限制在 1 ~ 当前拥有数量之间
+    const getQty = () => {
+      const max = parseInt(btn.dataset.count, 10) || 1;
+      let qty = parseInt(qtyInput ? qtyInput.value : '1', 10);
+      if (!Number.isFinite(qty) || qty < 1) qty = 1;
+      if (qty > max) qty = max;
+      if (qtyInput) qtyInput.value = String(qty);
+      return qty;
+    };
+
+    if (qtyInput) qtyInput.addEventListener('change', getQty);
+
     btn.addEventListener('click', () => {
       const id = btn.dataset.id;
-      const sellPrice = parseInt(btn.dataset.sellprice);
-      const stock = parseInt(btn.dataset.stock);
-      
-      if (confirm(`确定要卖出这个物品吗？将获得 ${sellPrice} 金币。`)) {
-        const res = sellItem(id, sellPrice, stock);
-        if (res.ok && isFxEnabled()) {
-          // 卖出反馈：按钮中心爆金币色粒子，金额大的顺带震一下
-          const rect = btn.getBoundingClientRect();
-          spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, sellPrice >= 200 ? 30 : 12);
-          if (sellPrice >= 200) shakeScreen();
-        }
-        if (res.ok) render();
+      const name = btn.dataset.name || '这个物品';
+      const sellPrice = parseInt(btn.dataset.sellprice, 10);
+      const stock = parseInt(btn.dataset.stock, 10);
+      const qty = getQty();
+      const total = sellPrice * qty;
+
+      if (!confirm(`确定卖出 ${qty} 个「${name}」吗？将获得 ${total} 金币。`)) return;
+
+      const res = sellItem(id, sellPrice, stock, qty);
+      if (!res.ok) {
+        if (res.reason === 'not_enough') alert('数量不足，请重新选择。');
+        return;
       }
+      if (isFxEnabled()) {
+        // 卖出反馈：按钮中心爆金币色粒子，金额大的顺带震一下
+        const rect = btn.getBoundingClientRect();
+        spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, total >= 200 ? 30 : 12);
+        if (total >= 200) shakeScreen();
+      }
+      render();
     });
   });
 }

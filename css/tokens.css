@@ -8,6 +8,7 @@
   --btn-text: #000;
   --btn-bg-primary: #3a971e;
   --btn-bottom-primary: #2E7B16;
+  --btn-bg-toggle: #b2b3b7;
   --btn-text-primary: #ffffff;
   --bg-image: url('../images/bg-light.png');
   --bg-image-mask: rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2);
@@ -30,6 +31,7 @@ body.dark {
   --btn-text: #fff;
   --btn-bg-primary: #137342;
   --btn-bottom-primary: #0F5E36;
+  --btn-bg-toggle: #6e6f72;
   --btn-text-primary: #ffffff;
   --bg-image: url('../images/bg-dark.png');
   --bg-image-mask: rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5);
