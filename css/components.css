@@ -490,10 +490,9 @@ body.dark .mine-img-box {
     radial-gradient(140% 90% at 15% 0%, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.02) 70%),
     linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.09));
 
-  /* --glass-filter 由 js/liquid-glass.js 注入（url(#...)），没注入时退回普通模糊 */
-  /* 最后的 blur(...) 就是高斯模糊：0.25px 几乎不糊，1.5px 是“一点点”，3px+ 开始磨砂 */
-  -webkit-backdrop-filter: var(--glass-filter, blur(10px)) blur(0.4px) contrast(1.2) brightness(1.05) saturate(1.1);
-  backdrop-filter: var(--glass-filter, blur(10px)) blur(0.8px) contrast(1.2) brightness(1.05) saturate(1.1);
+  /* 默认不做折射，只做普通磨砂玻璃；打开「折射与色散」后才使用下面的透镜滤镜 */
+  -webkit-backdrop-filter: blur(10px) saturate(1.4) brightness(1.03);
+  backdrop-filter: blur(10px) saturate(1.4) brightness(1.03);
 
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.9),
@@ -509,6 +508,12 @@ body.dark .mine-img-box {
     box-shadow 0.35s ease,
     translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   animation: glass-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 打开「折射与色散」后才使用 --glass-filter（JS 生成的 SVG 位移滤镜） */
+body.refraction-on .panel.glass-mode {
+  -webkit-backdrop-filter: var(--glass-filter, blur(10px)) blur(0.8px) contrast(1.2) brightness(1.05) saturate(1.1);
+  backdrop-filter: var(--glass-filter, blur(10px)) blur(0.8px) contrast(1.2) brightness(1.05) saturate(1.1);
 }
 
 @keyframes glass-in {
@@ -546,15 +551,6 @@ body.dark .panel.glass-mode {
     inset 0 1px 1px rgba(255, 255, 255, 0.4),
     inset 0 -10px 25px rgba(0, 0, 0, 0.3),
     0 6px 16px rgba(0, 0, 0, 0.45);
-}
-
-/* 手机端：不跑折射滤镜，退回普通模糊 */
-@media (max-width: 620px) {
-  .panel.glass-mode {
-    -webkit-backdrop-filter: blur(10px) saturate(1.4);
-    backdrop-filter: blur(10px) saturate(1.4);
-    border-radius: 0;
-  }
 }
 
 /* 系统要求减少动态效果时只保留静态玻璃 */

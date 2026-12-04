@@ -212,6 +212,8 @@ if (panels.length && supportsUrlFilter) {
 
   function refresh(panel) {
     if (!panel.classList.contains('glass-mode')) return;
+    // 默认不做折射，只有打开「折射与色散」才生成/使用贴图
+    if (!document.body.classList.contains('refraction-on')) return;
     const w = Math.round(panel.clientWidth);
     const h = Math.round(panel.clientHeight);
     if (w < 8 || h < 8) return;
@@ -266,6 +268,15 @@ if (panels.length && supportsUrlFilter) {
       if (m.target.classList.contains('glass-mode')) schedule(m.target);
     });
   });
+
+  // 打开「折射与色散」开关时，给所有玻璃面板补生成贴图
+  const bodyObserver = new MutationObserver(() => {
+    if (!document.body.classList.contains('refraction-on')) return;
+    panels.forEach((panel) => {
+      if (panel.classList.contains('glass-mode')) schedule(panel);
+    });
+  });
+  bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   panels.forEach((panel) => {
     resizeObserver.observe(panel);

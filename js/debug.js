@@ -14,6 +14,7 @@ const RESET_KEYS = [                // 与原来的重置逻辑一致，另加 m
   'panelOrder',
   'bgMode',
   'glassMode',
+  'refractionMode',
   'marketData',
   'marketSalt',
   'fxMode',

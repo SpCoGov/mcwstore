@@ -89,6 +89,12 @@ const behaviors = {
     if (persist) localStorage.setItem('glassMode', on ? 'true' : 'false');
   },
 
+  // 折射与色散：默认关闭；开启后玻璃才使用 SVG 位移滤镜
+  refractionToggle(on, persist) {
+    document.body.classList.toggle('refraction-on', on);
+    if (persist) localStorage.setItem('refractionMode', on ? 'true' : 'false');
+  },
+
   // 超炫特效：js/fx.js 靠 body.fx-on 判断是否播特效
   fxToggle(on, persist) {
     document.body.classList.toggle('fx-on', on);
@@ -103,6 +109,8 @@ function restore(input) {
     input.checked = localStorage.getItem('bgMode') === 'true';
   } else if (input.id === 'glassToggle') {
     input.checked = localStorage.getItem('glassMode') === 'true';
+  } else if (input.id === 'refractionToggle') {
+    input.checked = localStorage.getItem('refractionMode') === 'true';
   } else if (input.id === 'fxToggle') {
     input.checked = localStorage.getItem('fxMode') === 'true';
   }
