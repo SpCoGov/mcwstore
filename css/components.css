@@ -486,7 +486,7 @@ body.dark .mine-img-box {
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 15px; /* 直角；想要圆角改成 24px / 28px 之类，改完刷新页面 */
+  border-radius: 24px; /* 直角；想要圆角改成 24px / 28px 之类，改完刷新页面 */
   corner-shape: squircle;
   background:
     radial-gradient(140% 90% at 15% 0%, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.02) 70%),
