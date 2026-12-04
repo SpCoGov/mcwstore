@@ -28,10 +28,16 @@ function smoothstep(a, b, t) {
   return x * x * (3 - 2 * x);
 }
 
-function roundedRectSDF(x, y, halfW, halfH, radius) {
+function squircleRectSDF(x, y, halfW, halfH, radius) {
   const qx = Math.abs(x) - halfW + radius;
   const qy = Math.abs(y) - halfH + radius;
-  return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - radius;
+  const ox = Math.max(qx, 0);
+  const oy = Math.max(qy, 0);
+  const corner = Math.pow(
+    Math.pow(ox, 4) + Math.pow(oy, 4),
+    0.25
+  );
+  return Math.min(Math.max(qx, qy), 0) + corner - radius;
 }
 
 // 只有浏览器真的支持在 backdrop-filter 里引用 SVG 滤镜时才启用
@@ -80,7 +86,7 @@ if (panels.length && supportsUrlFilter) {
         const px = (x + 0.5) * w / mw;
         const ox = px - cx;
         const oy = py - cy;
-        const d = roundedRectSDF(ox, oy, w / 2, h / 2, radius);
+        const d = squircleRectSDF(ox, oy, w / 2, h / 2, radius);
         // 边缘 1，向内衰减到 0
         const fall = smoothstep(0, 1, clamp(1 + d / edge, 0, 1));
         let dx = 0;
