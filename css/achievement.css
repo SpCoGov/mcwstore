@@ -249,13 +249,23 @@
   animation: quality-spin 3.2s linear infinite;
 }
 
-/* 史诗按钮：紫色渐变 + 外发光 + 循环扫光 */
+/* 史诗按钮：紫色渐变 + 紫色像素斜面阴影 + 循环扫光 */
 .mp-icon.quality-3 .mp-icon-link {
   position: relative;
   overflow: hidden;
   border-color: var(--quality-color);
-  /* 覆一层紫色渐变（不覆盖 background-color，像素斜面阴影才不会被破坏） */
-  background-image: linear-gradient(180deg, rgba(176, 74, 220, 0.55), rgba(114, 36, 156, 0.6));
+}
+
+.mp-icon.quality-3 .btn-primary.mp-icon-link {
+  --btn-bg-primary: #8e35c2;
+  --btn-bottom-primary: #5b1d82;
+  background-image: linear-gradient(180deg, #a445db, #7f2cb0);
+}
+
+body.dark .mp-icon.quality-3 .btn-primary.mp-icon-link {
+  --btn-bg-primary: #6f2899;
+  --btn-bottom-primary: #471666;
+  background-image: linear-gradient(180deg, #8232b3, #62218a);
 }
 
 .mp-icon.quality-3 .mp-icon-link::before {
