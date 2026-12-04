@@ -119,6 +119,10 @@ if (supportsAppleCornerPath && typeof ResizeObserver !== "undefined" && typeof M
   panels.forEach((panel) => {
     cornerResizeObserver.observe(panel);
     cornerClassObserver.observe(panel, { attributes: true, attributeFilter: ["class"] });
+    panel.addEventListener("transitionend", (event) => {
+      if (event.target !== panel || !event.propertyName.includes("radius")) return;
+      applyAppleContinuousCorner(panel);
+    });
     applyAppleContinuousCorner(panel);
   });
 }
