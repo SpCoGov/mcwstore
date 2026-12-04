@@ -14,60 +14,59 @@ function render() {
   
   shopEl.innerHTML = '';
   products.forEach(p => {
-    const owned = state.owned.includes(p.id);
-    
-    let stockDisplay = '';
+    // 已购买数量：库存允许时可以反复购买
+    const ownedCount = state.owned[p.id] || 0;
+
     let isSoldOut = false;
     let currentStock = -1;
-    
+
     if (p.stock !== undefined && p.stock !== -1) {
       currentStock = state.inventory[p.id] !== undefined ? state.inventory[p.id] : p.stock;
-      stockDisplay = currentStock;
       if (currentStock <= 0) isSoldOut = true;
     }
 
     const box = document.createElement('div');
     // quality-1 普通(蓝) / quality-2 稀有(黄) / quality-3 史诗(紫)，样式见 css/achievement.css
     box.className = `mp-icon quality-${p.quality || 1}`;
-    
+
+    // 只要还有库存就能继续买，未售罄时按钮一直可用
     let btnClass = 'btn-primary';
-    let btnText = p.name;
+    let btnText = '购买';
     let isDisabled = false;
 
-    if (owned) {
-      btnClass = 'btn';
-      btnText = '已拥有';
-      isDisabled = true;
-    } else if (isSoldOut) {
+    if (isSoldOut) {
       btnClass = 'btn';
       btnText = '已售罄';
       isDisabled = true;
     }
-    
+
     let badgeHTML = '';
     if (p.stock !== undefined && p.stock !== -1) {
       badgeHTML = `<div class="stock-badge ${isSoldOut ? 'sold-out' : ''}">${currentStock}</div>`;
     }
 
-    let priceHTML = '';
-    if (!owned) {
-      let trendIcon = '';
-      let trendClass = 'bg-same'; 
-      if (p.trend === 'up') {
-        trendIcon = ' ↑';
-        trendClass = 'bg-up'; 
-      } else if (p.trend === 'down') {
-        trendIcon = ' ↓';
-        trendClass = 'bg-down'; 
-      }
-      priceHTML = `<div class="price-box ${trendClass}"><span>${p.currentPrice} 币${trendIcon}</span></div>`;
+    // 已购数量角标（无限库存的商品没有库存角标，靠它显示已买几个）
+    const ownedBadgeHTML = ownedCount > 0
+      ? `<div class="owned-badge">已购 ${ownedCount}</div>`
+      : '';
+
+    let trendIcon = '';
+    let trendClass = 'bg-same';
+    if (p.trend === 'up') {
+      trendIcon = ' ↑';
+      trendClass = 'bg-up';
+    } else if (p.trend === 'down') {
+      trendIcon = ' ↓';
+      trendClass = 'bg-down';
     }
+    const priceHTML = `<div class="price-box ${trendClass}"><span>${p.currentPrice} 币${trendIcon}</span></div>`;
 
     box.innerHTML = `
       <div class="mp-icon-img">
         <img src="${p.image}" alt="${p.name}" onerror="this.src='images/Minecoins.png'">
       </div>
       ${badgeHTML}
+      ${ownedBadgeHTML}
       ${priceHTML}
       <button class="${btnClass} mp-icon-link" data-id="${p.id}" ${isDisabled ? 'disabled' : ''}>
         ${btnText}
@@ -85,6 +84,8 @@ function render() {
 }
 
 function handleBuy(p) {
+  // 同一件商品第一次购买时才弹成就，重复购买只保留特效
+  const wasOwned = (loadState().owned[p.id] || 0) > 0;
   const res = buyItem(p.id, p.currentPrice, p.stock);
   
   if (!res.ok) {
@@ -104,6 +105,7 @@ function handleBuy(p) {
       image: p.image,
       quality: p.quality || 1,
       achievement: p.achievement,
+      firstTime: !wasOwned,
     } 
   }));
 

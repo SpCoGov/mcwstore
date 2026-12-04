@@ -94,6 +94,8 @@ window.addEventListener('itemPurchased', (e) => {
   const detail = (e && e.detail) || {};
   const quality = detail.quality || 1;
   if (quality < 3) return;
+  // 可以重复购买同一件商品，但成就只在第一次购买时弹
+  if (detail.firstTime === false) return;
 
   playAchievementSound();
   showAchievement({
