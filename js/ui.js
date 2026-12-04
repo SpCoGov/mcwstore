@@ -143,26 +143,104 @@ if (themeToggle) {
 const dailyBtn = document.getElementById('dailyBtn');
 const dailyPanel = document.getElementById('dailyPanel');
 const dailyProgress = document.getElementById('dailyProgress');
+
+const COLLAPSE_MS = 520;
+const prefersReducedMotion = window.matchMedia
+  ? window.matchMedia('(prefers-reduced-motion: reduce)')
+  : null;
+
+let dailyCollapsing = false;
+
+// 签到框消失动画：
+//   前 30%：框原地淡出 + 轻微缩一下（看起来像是框先“没了”）
+//   后 70%：高度、margin、padding、边框一起收到 0
+// 高度是真实布局高度，所以后面那些 panel 会跟着平滑上移。
+function collapseDailyPanel() {
+  if (!dailyPanel || dailyCollapsing) return;
+  dailyCollapsing = true;
+
+  const hide = () => { dailyPanel.style.display = 'none'; };
+
+  // 开了「减弱动态效果」或者浏览器不支持 Web Animations 时直接收起
+  if ((prefersReducedMotion && prefersReducedMotion.matches) || typeof dailyPanel.animate !== 'function') {
+    hide();
+    return;
+  }
+
+  const cs = getComputedStyle(dailyPanel);
+  const height = dailyPanel.getBoundingClientRect().height;
+  const expanded = {
+    height: `${height}px`,
+    marginBottom: cs.marginBottom,
+    paddingTop: cs.paddingTop,
+    paddingBottom: cs.paddingBottom,
+    borderTopWidth: cs.borderTopWidth,
+    borderBottomWidth: cs.borderBottomWidth,
+  };
+
+  const anim = dailyPanel.animate(
+    [
+      {
+        ...expanded,
+        opacity: 1,
+        transform: 'translateY(0) scale(1)',
+        easing: 'ease-out',
+      },
+      {
+        // 框已淡出，但仍占着原来的高度
+        ...expanded,
+        opacity: 0,
+        transform: 'translateY(-4px) scale(0.97)',
+        offset: 0.3,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+      {
+        // 再把占位高度收掉，下面的 panel 顺势上移
+        height: '0px',
+        marginBottom: '0px',
+        paddingTop: '0px',
+        paddingBottom: '0px',
+        borderTopWidth: '0px',
+        borderBottomWidth: '0px',
+        opacity: 0,
+        transform: 'translateY(-4px) scale(0.97)',
+      },
+    ],
+    { duration: COLLAPSE_MS, easing: 'linear', fill: 'forwards' }
+  );
+
+  anim.finished.then(hide, hide);
+}
+
 if (dailyBtn && dailyPanel) {
   dailyBtn.addEventListener('click', () => {
     const res = claimDaily();
     if (res.ok) {
+      render();
       dailyBtn.disabled = true;
       dailyBtn.style.opacity = '0';
       dailyBtn.style.pointerEvents = 'none';
-      dailyProgress.classList.add('fill');
       dailyPanel.classList.add('success');
-      dailyProgress.addEventListener('animationend', () => {
-        setTimeout(() => {
-          dailyPanel.classList.add('collapsed');
-          render();
-          setTimeout(() => { dailyPanel.style.display = 'none'; }, 400);
-        }, 200);
-      }, { once: true });
+
+      // 进度条先从左往右填满，填满后再收起整个框
+      let collapseScheduled = false;
+      const scheduleCollapse = () => {
+        if (collapseScheduled) return;
+        collapseScheduled = true;
+        setTimeout(collapseDailyPanel, 160);
+      };
+
+      if (dailyProgress) {
+        dailyProgress.classList.add('fill');
+        dailyProgress.addEventListener('animationend', scheduleCollapse, { once: true });
+        // 兜底：动画事件没触发（动画被禁用等）也要收起来
+        setTimeout(scheduleCollapse, 750);
+      } else {
+        scheduleCollapse();
+      }
     } else {
       alert('今天已经签到过啦，明天再来吧！');
-      dailyPanel.classList.add('collapsed');
-      setTimeout(() => dailyPanel.style.display = 'none', 400);
+      collapseDailyPanel();
     }
   });
 }

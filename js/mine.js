@@ -3,16 +3,16 @@ import { products as baseProducts } from './products.js';
 import { getDailyProducts } from './market.js';
 import { dragGlow, shakeScreen, spawnParticles, dropParticles, isFxEnabled } from './fx.js';
 
-const ownedEl = document.getElementById('owned');
+const ownedListEl = document.getElementById('ownedList');
 const coinsEl = document.getElementById('coins');
 
 function render() {
   const state = loadState();
   coinsEl.textContent = state.coins;
-  ownedEl.innerHTML = '';
+  ownedListEl.innerHTML = '';
 
   if (state.owned.length === 0) {
-    ownedEl.innerHTML = '<p>你还没有购买任何物品，去商店看看吧！</p>';
+    ownedListEl.innerHTML = '<p>你还没有购买任何物品，去商店看看吧！</p>';
     return;
   }
 
@@ -49,10 +49,10 @@ function render() {
         </button>
       </div>
     `;
-    ownedEl.appendChild(row);
+    ownedListEl.appendChild(row);
   });
 
-  ownedEl.querySelectorAll('.sell-btn').forEach(btn => {
+  ownedListEl.querySelectorAll('.sell-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.id;
       const sellPrice = parseInt(btn.dataset.sellprice);

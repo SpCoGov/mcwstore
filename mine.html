@@ -14,7 +14,7 @@
 </head>
 <body>
   <!-- 背景图层 -->
-  <div id="bgLayer" class="bg-layer"></div>
+  <div id="bgLayer" class="bg-layer hidden"></div>
   <div class="page" id="sortableContainer">
     <h1>我的物品</h1>
     <div style="font-size:12px;margin-bottom:15px">
@@ -35,7 +35,7 @@
     <div class="panel" id="theme-panel">
       <span style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
         背景图
-        <input type="checkbox" id="bgToggle" class="toggle_input" checked>
+        <input type="checkbox" id="bgToggle" class="toggle_input">
         <label for="bgToggle" class="normal_toggle"></label>
       </span>
 
@@ -54,7 +54,11 @@
       </span>
     </div>
 
-    <main id="owned" class="panel"></main>
+    <main id="owned" class="panel">
+      <h2>我的物品</h2>
+      <!-- 物品列表：js/mine.js 只重渲染这里，标题不会被清掉 -->
+      <div id="ownedList"></div>
+    </main>
   </div>
 
   <div class="site-bottom">
@@ -69,8 +73,9 @@
   </div>
 
   <!-- Sortable 必须在 mine.js 之前加载：脚本里会检查 window.Sortable，
-       缺了它拖拽排序和拖拽特效都不会触发 -->
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+       缺了它拖拽排序和拖拽特效都不会触发。
+       这里用本地的 js/sortable.min.js（v1.15.7，MIT），不依赖 CDN。 -->
+  <script src="js/sortable.min.js"></script>
   <script type="module" src="js/mine.js"></script>
   <script type="module" src="js/toggle.js"></script>
   <script type="module" src="js/fx.js"></script>

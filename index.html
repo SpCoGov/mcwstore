@@ -14,7 +14,7 @@
 </head>
 <body>
   <!-- 背景图层 -->
-  <div id="bgLayer" class="bg-layer"></div>
+  <div id="bgLayer" class="bg-layer hidden"></div>
 
   <div class="page" id="sortableContainer">
     <h1>Minecraft Wiki网店</h1>
@@ -52,7 +52,7 @@
 
       <span style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
         背景图
-        <input type="checkbox" id="bgToggle" class="toggle_input" checked>
+        <input type="checkbox" id="bgToggle" class="toggle_input">
         <label for="bgToggle" class="normal_toggle"></label>
       </span>
 
@@ -101,8 +101,10 @@
   </div>
 
   <!-- Sortable 必须在 ui.js 之前加载：两个页面都在 setTimeout 里检查 window.Sortable，
-       缺了它拖拽排序和拖拽特效都不会触发 -->
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+       缺了它拖拽排序和拖拽特效都不会触发。
+       这里用本地的 js/sortable.min.js（v1.15.7，MIT），不依赖 CDN，
+       jsdelivr 抽风或被墙时拖拽也不会失效。 -->
+  <script src="js/sortable.min.js"></script>
   <script type="module" src="js/ui.js"></script>
   <script type="module" src="js/toggle.js"></script>
   <script type="module" src="js/fx.js"></script>

@@ -71,6 +71,7 @@ function animate(input, to) {
 // ---------- 各开关自身的行为（persist=false 时只恢复界面，不写存储） ----------
 const behaviors = {
   // 背景图：只切换 #bgLayer 的显隐，body 始终是纯色（见 css/base.css）
+  // 默认关闭：localStorage 里没有 bgMode（新用户）时也按关闭处理
   bgToggle(on, persist) {
     const layer = document.getElementById('bgLayer');
     if (layer) {
@@ -98,7 +99,8 @@ const behaviors = {
 // ---------- 从 localStorage 恢复开关状态 ----------
 function restore(input) {
   if (input.id === 'bgToggle') {
-    input.checked = localStorage.getItem('bgMode') !== 'false';
+    // 默认关闭：只有明确存过 'true' 才打开
+    input.checked = localStorage.getItem('bgMode') === 'true';
   } else if (input.id === 'glassToggle') {
     input.checked = localStorage.getItem('glassMode') === 'true';
   } else if (input.id === 'fxToggle') {

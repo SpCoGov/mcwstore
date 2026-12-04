@@ -337,31 +337,20 @@ body.dark .mine-img-box {
 .daily-panel {
   position: relative;
   overflow: hidden;
-  /* 使用 grid 实现高度平滑折叠 */
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 0.4s ease, margin 0.4s ease, padding 0.4s ease, border-width 0.4s ease, opacity 0.3s ease;
 }
 
-/* 折叠状态 */
-.daily-panel.collapsed {
-  grid-template-rows: 0fr;
-  padding-top: 0;
-  padding-bottom: 0;
-  margin-bottom: 0;
-  border-width: 0;
-  opacity: 0; 
-}
-
-/* 确保 content 的 min-height 为 0，这样 grid 才能折叠 */
 .daily-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 0;
   position: relative;
   z-index: 2; /* 文字在进度条上方 */
   transition: color 0.3s;
+}
+
+/* 点击签到后按钮先淡出，整个框的收起动画交给 js/ui.js 里的 collapseDailyPanel */
+.daily-panel .btn-primary {
+  transition: opacity 0.25s ease, padding .1s, box-shadow .1s, margin-top .1s;
 }
 
 /* 绿色的进度条背景 */
