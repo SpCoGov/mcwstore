@@ -48,7 +48,80 @@ const supportsUrlFilter = (() => {
 })();
 
 const panels = Array.from(document.querySelectorAll('.panel'));
+const APPLE_CORNER = Object.freeze({
+  edge: 1.528665,
+  firstControl: 1.08849296,
+  secondControl: 0.86840694,
+  shoulder: 0.63149379,
+  tangent: 0.07491139,
+  innerControl: 0.37282383,
+  outerControl: 0.16905956,
+});
 
+function createAppleContinuousCornerPath(width, height, radius) {
+  const { edge, firstControl, secondControl, shoulder, tangent, innerControl, outerControl } = APPLE_CORNER;
+  const r = clamp(radius, 0, Math.min(width, height) / (2 * edge));
+  const n = (value) => Number(value.toFixed(3));
+  const left = (factor) => n(factor * r);
+  const right = (factor) => n(width - factor * r);
+  const top = (factor) => left(factor);
+  const bottom = (factor) => n(height - factor * r);
+  const path = [
+    `M ${left(edge)} 0`,
+    `L ${right(edge)} 0`,
+    `C ${right(firstControl)} 0 ${right(secondControl)} 0 ${right(shoulder)} ${top(tangent)}`,
+    `C ${right(innerControl)} ${top(outerControl)} ${right(outerControl)} ${top(innerControl)} ${right(tangent)} ${top(shoulder)}`,
+    `C ${width} ${top(secondControl)} ${width} ${top(firstControl)} ${width} ${top(edge)}`,
+    `L ${width} ${bottom(edge)}`,
+    `C ${width} ${bottom(firstControl)} ${width} ${bottom(secondControl)} ${right(tangent)} ${bottom(shoulder)}`,
+    `C ${right(outerControl)} ${bottom(innerControl)} ${right(innerControl)} ${bottom(outerControl)} ${right(shoulder)} ${bottom(tangent)}`,
+    `C ${right(secondControl)} ${height} ${right(firstControl)} ${height} ${right(edge)} ${height}`,
+    `L ${left(edge)} ${height}`,
+    `C ${left(firstControl)} ${height} ${left(secondControl)} ${height} ${left(shoulder)} ${bottom(tangent)}`,
+    `C ${left(innerControl)} ${bottom(outerControl)} ${left(outerControl)} ${bottom(innerControl)} ${left(tangent)} ${bottom(shoulder)}`,
+    `C 0 ${bottom(secondControl)} 0 ${bottom(firstControl)} 0 ${bottom(edge)}`,
+    `L 0 ${top(edge)}`,
+    `C 0 ${top(firstControl)} 0 ${top(secondControl)} ${left(tangent)} ${top(shoulder)}`,
+    `C ${left(outerControl)} ${top(innerControl)} ${left(innerControl)} ${top(outerControl)} ${left(shoulder)} ${top(tangent)}`,
+    `C ${left(secondControl)} 0 ${left(firstControl)} 0 ${left(edge)} 0`,
+    "Z",
+  ];
+  return `path("${path.join(" ")}")`;
+}
+
+function applyAppleContinuousCorner(panel) {
+  if (!panel.classList.contains("glass-mode")) {
+    panel.style.removeProperty("clip-path");
+    panel.style.removeProperty("-webkit-clip-path");
+    return;
+  }
+  const width = panel.offsetWidth;
+  const height = panel.offsetHeight;
+  if (width < 1 || height < 1) return;
+  const parsedRadius = parseFloat(getComputedStyle(panel).borderTopLeftRadius);
+  const radius = Number.isFinite(parsedRadius) ? parsedRadius : 24;
+  const path = createAppleContinuousCornerPath(width, height, radius);
+  panel.style.setProperty("clip-path", path);
+  panel.style.setProperty("-webkit-clip-path", path);
+}
+
+const supportsAppleCornerPath = typeof CSS !== "undefined"
+  && (CSS.supports("clip-path", 'path("M 0 0 L 1 0 L 1 1 Z")')
+    || CSS.supports("-webkit-clip-path", 'path("M 0 0 L 1 0 L 1 1 Z")'));
+
+if (supportsAppleCornerPath && typeof ResizeObserver !== "undefined" && typeof MutationObserver !== "undefined") {
+  const cornerResizeObserver = new ResizeObserver((entries) => {
+    entries.forEach(({ target }) => applyAppleContinuousCorner(target));
+  });
+  const cornerClassObserver = new MutationObserver((mutations) => {
+    mutations.forEach(({ target }) => applyAppleContinuousCorner(target));
+  });
+  panels.forEach((panel) => {
+    cornerResizeObserver.observe(panel);
+    cornerClassObserver.observe(panel, { attributes: true, attributeFilter: ["class"] });
+    applyAppleContinuousCorner(panel);
+  });
+}
 if (panels.length && supportsUrlFilter) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('width', '0');
